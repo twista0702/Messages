@@ -14,6 +14,7 @@ import android.widget.RelativeLayout
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.graphics.toColorInt
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.SimpleItemAnimator
@@ -432,8 +433,11 @@ class ThreadAdapter(
 
             threadMessageBody.apply {
                 background = AppCompatResources.getDrawable(activity, R.drawable.item_received_background)
+                // Gray bubble that follows the app's light or dark theme
+                val isDarkTheme = Color.luminance(textColor) > 0.5f
+                background?.mutate()?.applyColorFilter((if (isDarkTheme) "#262629" else "#E9E9EB").toColorInt())
                 setTextColor(textColor)
-                setLinkTextColor(activity.getProperPrimaryColor())
+                setLinkTextColor("#007AFF".toColorInt())
             }
 
             if (!activity.isFinishing && !activity.isDestroyed) {
@@ -464,8 +468,8 @@ class ThreadAdapter(
                 applyTo(threadMessageHolder)
             }
 
-            val primaryColor = activity.getProperPrimaryColor()
-            val contrastColor = primaryColor.getContrastColor()
+            val bubbleColor = "#007AFF".toColorInt()
+            val contrastColor = Color.WHITE
 
             threadMessageBody.apply {
                 updateLayoutParams<RelativeLayout.LayoutParams> {
@@ -474,7 +478,7 @@ class ThreadAdapter(
                 }
 
                 background = AppCompatResources.getDrawable(activity, R.drawable.item_sent_background)
-                background.applyColorFilter(primaryColor)
+                background.mutate().applyColorFilter(bubbleColor)
                 setTextColor(contrastColor)
                 setLinkTextColor(contrastColor)
 
