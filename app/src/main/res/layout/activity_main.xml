@@ -69,8 +69,20 @@
                     android:textSize="@dimen/bigger_text_size"
                     android:visibility="gone" />
 
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/large_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/activity_margin"
+                    android:paddingVertical="@dimen/small_margin"
+                    android:text="Messages"
+                    android:textSize="34sp"
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
+
                 <com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
                     android:id="@+id/conversations_fastscroller"
+                    android:layout_below="@id/large_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 

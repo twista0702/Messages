@@ -212,6 +212,7 @@ class MainActivity : SimpleActivity() {
 
     private fun updateMenuColors() {
         binding.mainMenu.updateColors()
+        binding.largeTitle.setTextColor(getProperTextColor())
     }
 
     private fun loadMessages() {

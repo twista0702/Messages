@@ -5,14 +5,13 @@
     android:id="@+id/conversation_frame"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/tiny_margin"
     android:clickable="true"
     android:focusable="true"
     android:minHeight="@dimen/two_line_list_item_min_height"
     android:paddingStart="@dimen/activity_margin"
     android:paddingTop="@dimen/medium_margin"
     android:paddingEnd="@dimen/activity_margin"
-    android:paddingBottom="@dimen/medium_margin">
+    android:paddingBottom="0dp">
 
     <ImageView
         android:id="@+id/conversation_image"
@@ -63,7 +62,8 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/activity_margin"
         android:ellipsize="end"
-        android:maxLines="1"
+        android:maxLines="2"
+        android:layout_marginBottom="@dimen/medium_margin"
         android:textAlignment="viewStart"
         android:textDirection="locale"
         android:textSize="@dimen/normal_text_size"
@@ -112,4 +112,14 @@
         app:layout_constraintTop_toTopOf="@id/conversation_body_short"
         tools:text="42"
         tools:visibility="visible" />
+
+    <!-- Thin iOS-style divider that starts after the avatar -->
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1px"
+        android:background="#40808080"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/conversation_address" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -183,7 +183,7 @@ abstract class BaseConversationsAdapter(
                 if (conversation.isScheduled) Typeface.ITALIC else Typeface.NORMAL
             }
             val customTypeface = FontHelper.getTypeface(activity)
-            conversationAddress.setTypeface(customTypeface, style)
+            conversationAddress.setTypeface(customTypeface, if (conversation.isScheduled) Typeface.BOLD_ITALIC else Typeface.BOLD)
             conversationBodyShort.setTypeface(customTypeface, style)
             conversationDate.setTypeface(customTypeface, style)
 
