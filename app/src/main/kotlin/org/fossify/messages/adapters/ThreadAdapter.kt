@@ -98,6 +98,7 @@ class ThreadAdapter(
     recyclerView: MyRecyclerView,
     itemClick: (Any) -> Unit,
     val isRecycleBin: Boolean,
+    val isGroupChat: () -> Boolean,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
@@ -421,7 +422,7 @@ class ThreadAdapter(
                 applyTo(threadMessageHolder)
             }
 
-            threadMessageSenderPhoto.beVisible()
+            threadMessageSenderPhoto.beVisibleIf(isGroupChat())
             threadMessageSenderPhoto.setOnClickListener {
                 val contact = message.getSender()!!
                 activity.getContactFromAddress(contact.phoneNumbers.first().normalizedNumber) {

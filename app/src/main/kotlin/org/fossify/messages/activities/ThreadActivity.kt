@@ -1,5 +1,6 @@
 package org.fossify.messages.activities
 
+import android.graphics.Color
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlarmManager
@@ -590,6 +591,7 @@ class ThreadActivity : SimpleActivity() {
                 recyclerView = binding.threadMessagesList,
                 itemClick = { handleItemClick(it) },
                 isRecycleBin = isRecycleBin,
+                isGroupChat = { participants.size > 1 },
                 deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
                     deleteMessages(
                         messages,
@@ -859,10 +861,11 @@ class ThreadActivity : SimpleActivity() {
         val textColor = getProperTextColor()
 
         binding.messageHolder.apply {
-            threadSendMessage.setTextColor(textColor)
             threadSendMessage.compoundDrawables.forEach {
-                it?.applyColorFilter(textColor)
+                it?.applyColorFilter(Color.WHITE)
             }
+            // Theming tints the field's background, so put the outline-only pill back afterwards
+            threadTypeMessage.background = AppCompatResources.getDrawable(this@ThreadActivity, R.drawable.ios_input_background)
 
             confirmManageContacts.applyColorFilter(textColor)
             threadAddAttachment.applyColorFilter(textColor)
@@ -2037,7 +2040,7 @@ class ThreadActivity : SimpleActivity() {
             R.drawable.ic_send_vector
         }
         ResourcesCompat.getDrawable(resources, drawableResId, theme)?.apply {
-            applyColorFilter(getProperTextColor())
+            applyColorFilter(Color.WHITE)
             binding.messageHolder.threadSendMessage.setCompoundDrawablesWithIntrinsicBounds(
                 null, this, null, null
             )
