@@ -19,6 +19,45 @@
             app:menu="@menu/menu_thread"
             app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
 
+        <!-- Pulled up so the photo sits between the back arrow and the menu -->
+        <LinearLayout
+            android:id="@+id/thread_contact_header"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="-52dp"
+            android:elevation="4dp"
+            android:outlineProvider="none"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingBottom="6dp">
+
+            <ImageView
+                android:id="@+id/thread_contact_photo"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_generic_avatar" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/thread_contact_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:maxWidth="240dp"
+                android:maxLines="1"
+                android:textSize="15sp" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/thread_contact_number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0.6"
+                android:maxLines="1"
+                android:textSize="12sp" />
+        </LinearLayout>
+
     </org.fossify.commons.views.MyAppBarLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout

@@ -51,6 +51,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.RequestOptions
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
@@ -262,7 +264,7 @@ class ThreadActivity : SimpleActivity() {
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
         intent.getStringExtra(THREAD_TITLE)?.let {
-            binding.threadToolbar.title = it
+            binding.threadContactName.text = it
         }
         isRecycleBin = intent.getBooleanExtra(IS_RECYCLE_BIN, false)
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
@@ -1068,10 +1070,36 @@ class ThreadActivity : SimpleActivity() {
 
     private fun setupThreadTitle() {
         val title = conversation?.title
-        binding.threadToolbar.title = if (!title.isNullOrEmpty()) {
-            title
+        val name = if (!title.isNullOrEmpty()) title else participants.getThreadTitle()
+        binding.threadToolbar.title = ""
+        binding.threadContactHeader.beVisibleIf(name.isNotEmpty())
+        binding.threadContactName.text = name
+        binding.threadContactName.setTextColor(getProperTextColor())
+
+        val contact = participants.singleOrNull()
+        val number = if (participants.size > 1) {
+            "${participants.size} people"
         } else {
-            participants.getThreadTitle()
+            contact?.phoneNumbers?.firstOrNull()?.value.orEmpty()
+        }
+        binding.threadContactNumber.text = number
+        binding.threadContactNumber.setTextColor(getProperTextColor())
+        binding.threadContactNumber.beVisibleIf(number.isNotEmpty() && number != name)
+
+        if (!isDestroyed && !isFinishing) {
+            Glide.with(this)
+                .load(contact?.photoUri?.takeIf { it.isNotEmpty() })
+                .placeholder(R.drawable.ic_generic_avatar)
+                .error(R.drawable.ic_generic_avatar)
+                .fallback(R.drawable.ic_generic_avatar)
+                .apply(RequestOptions.circleCropTransform())
+                .into(binding.threadContactPhoto)
+        }
+
+        binding.threadContactHeader.setOnClickListener {
+            if (conversation != null && !isRecycleBin) {
+                launchConversationDetails(threadId)
+            }
         }
     }
 
