@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.toColorInt
 import androidx.core.view.updateLayoutParams
@@ -358,6 +359,8 @@ class ThreadAdapter(
     ) {
         val latestMessages = newMessages.toMutableList()
         submitList(latestMessages) {
+            // Older bubbles need to drop their tail when a newer one joins the group
+            notifyDataSetChanged()
             if (scrollPosition != -1) {
                 if (smoothScroll) {
                     recyclerView.smoothScrollToPosition(scrollPosition)
@@ -368,9 +371,23 @@ class ThreadAdapter(
         }
     }
 
+    private fun isSameGroup(other: ThreadItem?, message: Message) = other is Message &&
+        other.isReceivedMessage() == message.isReceivedMessage() &&
+        (!message.isReceivedMessage() || other.senderPhoneNumber == message.senderPhoneNumber)
+
+    private fun endsGroup(message: Message) =
+        !isSameGroup(currentList.getOrNull(currentList.indexOf(message) + 1), message)
+
     private fun setupView(holder: ViewHolder, view: View, message: Message) {
         ItemMessageBinding.bind(view).apply {
             threadMessageHolder.isSelected = selectedKeys.contains(message.getSelectionKey())
+            // Small gap inside a group, bigger gap before a new one
+            val index = currentList.indexOf(message)
+            val startsGroup = !isSameGroup(currentList.getOrNull(index - 1), message)
+            val gap = if (startsGroup) 8 else 0
+            threadMessageHolder.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = (gap * activity.resources.displayMetrics.density).toInt()
+            }
             threadMessageBody.apply {
                 text = message.body
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
@@ -433,10 +450,10 @@ class ThreadAdapter(
             }
 
             threadMessageBody.apply {
-                background = AppCompatResources.getDrawable(activity, R.drawable.item_received_background)
                 // Gray bubble that follows the app's light or dark theme
                 val isDarkTheme = Color.luminance(textColor) > 0.5f
-                background?.mutate()?.applyColorFilter((if (isDarkTheme) "#262629" else "#E9E9EB").toColorInt())
+                val bubbleColor = (if (isDarkTheme) "#262629" else "#E9E9EB").toColorInt()
+                background = BubbleDrawable(bubbleColor, false, endsGroup(message), resources.displayMetrics.density)
                 setTextColor(textColor)
                 setLinkTextColor("#007AFF".toColorInt())
             }
@@ -478,8 +495,7 @@ class ThreadAdapter(
                     addRule(RelativeLayout.ALIGN_PARENT_END)
                 }
 
-                background = AppCompatResources.getDrawable(activity, R.drawable.item_sent_background)
-                background.mutate().applyColorFilter(bubbleColor)
+                background = BubbleDrawable(bubbleColor, true, endsGroup(message), resources.displayMetrics.density)
                 setTextColor(contrastColor)
                 setLinkTextColor(contrastColor)
 
@@ -616,16 +632,17 @@ class ThreadAdapter(
                     hideTimeOnOtherDays = false,
                     showCurrentYear = false
                 )
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.75f)
             }
-            threadDateTime.setTextColor(textColor)
+            val grayTextColor = ColorUtils.setAlphaComponent(textColor, 140)
+            threadDateTime.setTextColor(grayTextColor)
 
             threadSimIcon.beVisibleIf(hasMultipleSIMCards)
             threadSimNumber.beVisibleIf(hasMultipleSIMCards)
             if (hasMultipleSIMCards) {
                 threadSimNumber.text = dateTime.simID
                 threadSimNumber.setTextColor(textColor.getContrastColor())
-                threadSimIcon.applyColorFilter(textColor)
+                threadSimIcon.applyColorFilter(grayTextColor)
             }
         }
     }
